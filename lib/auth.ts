@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
 const COOKIE_NAME = "trinetra_admin";
@@ -68,7 +69,9 @@ export async function isAdmin(): Promise<boolean> {
   const [prefix, exp, sig] = raw.split(".");
   if (!prefix || !exp || !sig || prefix !== "admin") return false;
   const expiry = Number(exp);
-  if (!Number.isFinite(expiry) || expiry < Date.now()) return false;
+  if (!Number.isFinite(expiry)) return false;
+  await connection();
+  if (expiry < Date.now()) return false;
   const secret = await getSecret();
   if (!secret) return false;
   return safeEqual(sig, await sign(`${prefix}.${exp}`, secret));
