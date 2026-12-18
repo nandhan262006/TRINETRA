@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { POSTS } from "../../../components/posts";
-import { WHATSAPP_URL } from "../../../components/contact";
-import { SITE_URL } from "../../../components/site";
-import Breadcrumbs from "../../../components/Breadcrumbs";
+import { getPostBySlug, getPosts } from "@/lib/content";
+import { WHATSAPP_URL } from "@/components/contact";
+import { SITE_URL } from "@/components/site";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export function generateStaticParams() {
-  return POSTS.map((p) => ({ slug: p.slug }));
+  return getPosts().then((posts) => posts.map((p) => ({ slug: p.slug })));
 }
 
 export async function generateMetadata({
@@ -17,7 +17,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = POSTS.find((p) => p.slug === slug);
+  const post = await getPostBySlug(slug);
   if (!post) return { title: "Not found — Trinetra Visuals" };
   return {
     title: post.title,
@@ -39,7 +39,7 @@ export default async function PostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = POSTS.find((p) => p.slug === slug);
+  const post = await getPostBySlug(slug);
   if (!post) notFound();
 
   const articleJsonLd = {
@@ -98,19 +98,10 @@ export default async function PostPage({
           />
         </div>
 
-        <div className="mt-8 space-y-5">
-          {post.content.map((block, i) =>
-            block.startsWith("## ") ? (
-              <h2 key={i} className="pt-3 font-serif text-2xl text-white">
-                {block.replace("## ", "")}
-              </h2>
-            ) : (
-              <p key={i} className="text-[16px] leading-8 text-[#DDE1E9]">
-                {block}
-              </p>
-            ),
-          )}
-        </div>
+        <div
+          className="journal-body mt-8"
+          dangerouslySetInnerHTML={{ __html: post.content }}
+        />
 
         <div className="mt-12 rounded-2xl border border-[#C7CCD6]/30 bg-white/[0.05] p-8 text-center">
           <h2 className="font-serif text-2xl text-white">

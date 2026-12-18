@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { TESTIMONIALS } from "../../components/testimonials";
-import { WHATSAPP_URL } from "../../components/contact";
-import { SITE_URL } from "../../components/site";
-import Breadcrumbs from "../../components/Breadcrumbs";
+import { getTestimonials } from "@/lib/content";
+import { WHATSAPP_URL } from "@/components/contact";
+import { SITE_URL } from "@/components/site";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "About — Nellore's Premier Photography Studio",
@@ -69,7 +69,8 @@ const FAQS = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const testimonials = await getTestimonials();
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -184,7 +185,7 @@ export default function AboutPage() {
         </p>
         <h2 className="mt-2 font-serif text-3xl text-white">Loved across Nellore</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {TESTIMONIALS.map((t) => (
+          {testimonials.map((t) => (
             <figure
               key={t.name}
               className="flex flex-col rounded-2xl border border-[#C7CCD6]/25 bg-white/[0.04] p-6"

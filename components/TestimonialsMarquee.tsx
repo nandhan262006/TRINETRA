@@ -1,11 +1,17 @@
-import { TESTIMONIALS } from "./testimonials";
+import type { Testimonial } from "@/lib/content";
 
-function Row({ hidden }: { hidden?: boolean }) {
+function Row({
+  hidden,
+  testimonials,
+}: {
+  hidden?: boolean;
+  testimonials: Testimonial[];
+}) {
   return (
     <div className="flex shrink-0 gap-4 pr-4" aria-hidden={hidden || undefined}>
-      {TESTIMONIALS.map((t) => (
+      {testimonials.map((t) => (
         <figure
-          key={t.name}
+          key={t.id}
           className="w-72 shrink-0 rounded-2xl border border-[#C7CCD6]/25 bg-white/[0.04] p-5 sm:w-80"
         >
           <div className="text-sm text-[#C7CCD6]" aria-label="5 star review">
@@ -26,7 +32,11 @@ function Row({ hidden }: { hidden?: boolean }) {
   );
 }
 
-export default function TestimonialsMarquee() {
+export default function TestimonialsMarquee({
+  testimonials,
+}: {
+  testimonials: Testimonial[];
+}) {
   return (
     <section className="w-full overflow-hidden py-14">
       <div className="mx-auto max-w-6xl px-5 text-center">
@@ -38,8 +48,8 @@ export default function TestimonialsMarquee() {
         </h2>
       </div>
       <div className="marquee mt-8 flex w-max animate-marquee gap-0">
-        <Row />
-        <Row hidden />
+        <Row testimonials={testimonials} />
+        <Row hidden testimonials={testimonials} />
       </div>
     </section>
   );

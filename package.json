@@ -6,9 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed": "node --env-file=.env.local scripts/seed.ts",
+    "r2-check": "node --env-file=.env.local scripts/r2-check.ts"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "aws4fetch": "^1.0.20",
     "motion": "^14.0.0",
     "next": "16.4.0",
     "react": "19.3.0",

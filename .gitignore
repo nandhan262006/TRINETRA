@@ -36,6 +36,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local dev database
+/data/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local database
+/data/trinetra.db

@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { CATEGORIES, PHOTOS, type PhotoCategory } from "./photos";
+import { CATEGORIES, type PhotoCategory } from "./photo-categories";
+import type { Photo } from "@/lib/content";
 import { WHATSAPP_URL } from "./contact";
 
-export default function PortfolioGrid() {
+export default function PortfolioGrid({ photos }: { photos: Photo[] }) {
   const [filter, setFilter] = useState<PhotoCategory | "all">("all");
   const visible =
-    filter === "all" ? PHOTOS : PHOTOS.filter((p) => p.category === filter);
+    filter === "all" ? photos : photos.filter((p) => p.category === filter);
 
   return (
     <>
@@ -16,8 +17,8 @@ export default function PortfolioGrid() {
         {CATEGORIES.map((c) => {
           const count =
             c.id === "all"
-              ? PHOTOS.length
-              : PHOTOS.filter((p) => p.category === c.id).length;
+              ? photos.length
+              : photos.filter((p) => p.category === c.id).length;
           const on = filter === c.id;
           return (
             <button

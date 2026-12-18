@@ -8,9 +8,9 @@ import {
   STUDIO_HOURS,
   STUDIO_NAME,
   WHATSAPP_URL,
-} from "../../components/contact";
-import { SITE_URL } from "../../components/site";
-import Breadcrumbs from "../../components/Breadcrumbs";
+} from "@/components/contact";
+import { SITE_URL } from "@/components/site";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Contact — Book Your Date",

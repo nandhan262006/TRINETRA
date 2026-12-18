@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Trinetra Visuals
 
-## Getting Started
+Studio site + admin for Trinetra Visuals — Next.js 16 (App Router, Cache Components), Tailwind v4, Turso (libSQL) and Cloudflare R2.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+| Piece | Where |
+| --- | --- |
+| Public site | `app/(site)/` — journal, portfolio, testimonials all read from the database |
+| Admin | `app/admin/` — password login, CRUD for journal posts, portfolio photos, testimonials |
+| Database | Turso / libSQL (`lib/db.ts`, schema + reads in `lib/content.ts`) |
+| Image uploads | Cloudflare R2, bucket `trinetra` (`lib/r2.ts`) |
+
+## Environment
+
+`.env.local` (gitignored) — all values needed for local dev:
+
+```sh
+ADMIN_PASSWORD=<admin login password>
+ADMIN_SESSION_SECRET=<random hex — openssl rand -hex 24>
+
+# Local dev uses a SQLite file; production points at Turso:
+TURSO_DATABASE_URL=file:./data/trinetra.db
+# TURSO_DATABASE_URL=libsql://<db>.turso.io
+# TURSO_AUTH_TOKEN=<turso token>
+
+# Cloudflare R2
+R2_ACCOUNT_ID=<account id>
+R2_ACCESS_KEY_ID=<r2 s3 access key id>
+R2_SECRET_ACCESS_KEY=<r2 s3 secret access key>
+R2_BUCKET=trinetra
+R2_PUBLIC_URL=https://pub-<id>.r2.dev   # bucket's public r2.dev URL
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local workflow
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+npm run seed    # create tables + seed from components/posts|photos|testimonials
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Public site: `http://localhost:3000`
+- Admin: `http://localhost:3000/admin` (password from `ADMIN_PASSWORD`)
+- Verify R2 credentials outside sandboxed environments: `node --env-file=.env.local scripts/r2-check.ts`
 
-## Learn More
+## How content editing works
 
-To learn more about Next.js, take a look at the following resources:
+- Reads on the public site are cached with `use cache` + `cacheTag('posts' | 'photos' | 'testimonials')`.
+- Admin server actions mutate Turso and call `updateTag(...)` so changes show immediately.
+- Admin routes opt out of static-shell validation with `export const instant = false` and are gated by an HMAC-signed session cookie checked in `lib/auth.ts`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploying to Cloudflare (planned)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Host with `@opennextjs/cloudflare`; provide the same env vars in the Worker settings.
+- Point `TURSO_DATABASE_URL` at the production Turso instance before building — prerendered pages need DB access at build time.
+- R2 public access must be enabled on the bucket (dashboard → R2 → trinetra → Settings → Public access) and `R2_PUBLIC_URL` set for uploads to be servable.

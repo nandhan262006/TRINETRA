@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { POSTS } from "../../components/posts";
-import { SITE_URL } from "../../components/site";
-import Breadcrumbs from "../../components/Breadcrumbs";
+import { getPosts } from "@/lib/content";
+import { SITE_URL } from "@/components/site";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Journal — Shoot Advice & Stories",
@@ -17,7 +17,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function JournalPage() {
+export default async function JournalPage() {
+  const posts = await getPosts();
   return (
     <main className="flex flex-1 flex-col bg-[#000f23] text-[#E8EBF1]">
       <div className="mx-auto w-full max-w-6xl px-5 pt-12 pb-4 text-center md:pt-16">
@@ -36,7 +37,7 @@ export default function JournalPage() {
       </div>
 
       <div className="mx-auto grid w-full max-w-6xl gap-5 px-5 py-10 md:grid-cols-3">
-        {POSTS.map((p) => (
+        {posts.map((p) => (
           <Link
             key={p.slug}
             href={`/journal/${p.slug}`}

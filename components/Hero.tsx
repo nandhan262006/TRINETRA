@@ -1,8 +1,9 @@
 import Link from "next/link";
 import PolaroidLineCarousel from "./ui/polaroid-line-carousel";
 import { WHATSAPP_URL } from "./contact";
+import { getHeroPhotos } from "@/lib/content";
 
-const SLIDES = [
+const FALLBACK_SLIDES = [
   { image: "/477b617e-882a-421b-83fc-39a621284892.webp", title: "The Grand Entry", alt: "Bride walking toward a wedding mandap" },
   { image: "/60090bfa-2ec0-4f3b-afaf-eac07d98d4f4.webp", title: "Henna Hands", alt: "Mehndi hands detail on blue lehenga" },
   { image: "/hero-maternity.webp", title: "Mama Glow", alt: "Maternity portrait in red saree holding a pot" },
@@ -35,7 +36,12 @@ const SLIDES = [
   { image: "/fc24dd55-2d89-4add-b54d-8c49da5f18aa.webp", title: "Red Reverie", alt: "Maternity portrait in red saree by the river" },
 ];
 
-export default function Hero() {
+export default async function Hero() {
+  const heroPhotos = await getHeroPhotos();
+  const slides =
+    heroPhotos.length > 0
+      ? heroPhotos.map((p) => ({ image: p.src, title: p.title, alt: p.alt }))
+      : FALLBACK_SLIDES;
   return (
     <section className="relative flex min-h-[calc(100svh-4.5rem)] flex-col overflow-hidden bg-[#000f23] text-[#E8EBF1] md:min-h-[calc(100svh-6.5rem)]">
       <div className="mx-auto max-w-6xl px-5 pt-8 pb-2 text-center md:pt-12">
@@ -51,7 +57,7 @@ export default function Hero() {
       </div>
 
       <PolaroidLineCarousel
-        slides={SLIDES}
+        slides={slides}
         height="54svh"
         cardWidth={320}
         sag={44}

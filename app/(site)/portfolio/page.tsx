@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import PortfolioGrid from "../../components/PortfolioGrid";
-import Breadcrumbs from "../../components/Breadcrumbs";
-import { SITE_URL } from "../../components/site";
+import PortfolioGrid from "@/components/PortfolioGrid";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { SITE_URL } from "@/components/site";
+import { getPhotos } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Portfolio — 30 Real Shoots",
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PortfolioPage() {
+export default async function PortfolioPage() {
+  const photos = await getPhotos();
   return (
     <main className="flex flex-1 flex-col bg-[#000f23] text-[#E8EBF1]">
       <div className="mx-auto w-full max-w-6xl px-5 pt-12 pb-4 text-center md:pt-16">
@@ -34,7 +36,7 @@ export default function PortfolioPage() {
         </p>
       </div>
       <div className="mx-auto w-full max-w-6xl px-5 pb-14">
-        <PortfolioGrid />
+        <PortfolioGrid photos={photos} />
       </div>
     </main>
   );

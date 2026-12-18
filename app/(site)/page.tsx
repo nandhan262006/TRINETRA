@@ -1,22 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import Hero from "../components/Hero";
-import CarouselStacked from "../components/ui/carousel-stacked";
-import TestimonialsMarquee from "../components/TestimonialsMarquee";
-import { PHOTOS } from "../components/photos";
-import { POSTS } from "../components/posts";
-import { MAP_EMBED_SRC, PHONE_DISPLAY, PHONE_TEL, STUDIO_AREA, STUDIO_NAME, WHATSAPP_URL } from "../components/contact";
+import Hero from "@/components/Hero";
+import CarouselStacked from "@/components/ui/carousel-stacked";
+import TestimonialsMarquee from "@/components/TestimonialsMarquee";
+import { getHomeHighlights, getPosts, getTestimonials } from "@/lib/content";
+import { MAP_EMBED_SRC, PHONE_DISPLAY, PHONE_TEL, STUDIO_AREA, STUDIO_NAME, WHATSAPP_URL } from "@/components/contact";
 
-const HIGHLIGHTS = [
-  "/477b617e-882a-421b-83fc-39a621284892.webp",
-  "/hero-maternity.webp",
-  "/a5344c2f-2c51-4e2d-a379-c0ed94414d42.webp",
-  "/285c37f6-3564-41b6-b4ed-88b13926f061.webp",
-  "/b6af6cb7-2ae1-48b9-b7d6-b8732ddfbf61.webp",
-  "/474af460-248d-480d-8135-397ad71ce064.webp",
-].map((src) => PHOTOS.find((p) => p.src === src)!);
-
-export default function Home() {
+export default async function Home() {
+  const [highlights, posts, testimonials] = await Promise.all([
+    getHomeHighlights(),
+    getPosts(),
+    getTestimonials(),
+  ]);
   return (
     <main className="flex flex-1 flex-col bg-[#000f23]">
       <Hero />
@@ -40,7 +35,7 @@ export default function Home() {
         </div>
 
         <div className="mt-8 columns-2 gap-4 md:columns-3">
-          {HIGHLIGHTS.map((p) => (
+          {highlights.map((p) => (
             <Link
               key={p.src}
               href="/portfolio"
@@ -176,7 +171,7 @@ export default function Home() {
         </div>
 
         <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {POSTS.map((p) => (
+          {posts.map((p) => (
             <Link
               key={p.slug}
               href={`/journal/${p.slug}`}
@@ -209,7 +204,7 @@ export default function Home() {
         </div>
       </section>
 
-      <TestimonialsMarquee />
+      <TestimonialsMarquee testimonials={testimonials} />
 
       <section id="contact" className="mx-auto w-full max-w-6xl scroll-mt-28 px-5 py-14">
         <div className="rounded-3xl border border-[#C7CCD6]/30 bg-[#000f23] p-8 text-center md:p-12">
