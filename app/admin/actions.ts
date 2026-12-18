@@ -163,7 +163,9 @@ function validatePhoto(p: ReturnType<typeof photoFields>): string | null {
   if (!p.alt) return "Alt text is required.";
   if (!PHOTO_CATEGORY_IDS.includes(p.category as never))
     return `Category must be one of: ${PHOTO_CATEGORY_IDS.join(", ")}.`;
-  if (!p.width || !p.height) return "Width and height are required.";
+  if (!Number.isInteger(p.width) || !Number.isInteger(p.height) || p.width <= 0 || p.height <= 0)
+    return "Could not detect image dimensions. Re-select the image and try again.";
+  if (p.width > 12000 || p.height > 12000) return "Image dimensions are too large.";
   return null;
 }
 
@@ -265,7 +267,9 @@ export async function uploadPhoto(
 
   const width = num(formData, "width");
   const height = num(formData, "height");
-  if (!width || !height) return { error: "Width and height are required." };
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0)
+    return { error: "Could not detect image dimensions. Re-select the image and try again." };
+  if (width > 12000 || height > 12000) return { error: "Image dimensions are too large." };
   const showInHero = formData.get("show_in_hero") === "on";
   const showInHomePortfolio = formData.get("show_in_home_portfolio") === "on";
 
